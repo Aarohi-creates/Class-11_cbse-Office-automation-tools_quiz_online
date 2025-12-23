@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Office Automation Tools – MCQ Practice (Class 11 IT)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {font-family: 'Roboto', sans-serif; background: linear-gradient(to right, #f0f4f8, #d9e2ec); margin: 0; padding: 20px;}
+    .container {max-width: 800px; margin: auto; background: rgba(255,255,255,0.97); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center;}
+    h1 {color: #1e293b; margin-bottom: 15px; font-size: 28px;}
+    .quiz-container {display:none; text-align:left;}
+    .timer {text-align:right; font-weight:bold; color:#ef4444; margin-bottom:15px; font-size:18px;}
+    .question {font-size:20px; margin-bottom:10px; color:#1f2937;}
+    .quote {font-size:14px; color:#6b7280; margin-bottom:15px; font-style:italic;}
+    .options label {display:block; padding:14px; margin:8px 0; background:#eef2ff; border-radius:12px; cursor:pointer; transition:all 0.3s; font-weight:500;}
+    .options label:hover {background:#c7d2fe; transform:scale(1.03);}
+    .options label.correct {background:#bbf7d0; font-weight:700;}
+    .options label.wrong {background:#fecaca; font-weight:700;}
+    button {margin-top:20px; padding:14px 30px; border:none; border-radius:12px; background:linear-gradient(to right, #10b981, #3b82f6); color:white; font-size:16px; cursor:pointer; transition:all 0.3s;}
+    button:hover {transform:scale(1.05);}
+    .result {margin-top:25px; font-weight:bold; font-size:20px; text-align:center; color:#111827;}
+    .progress-bar {height:12px; background:#e5e7eb; border-radius:6px; margin-bottom:15px; overflow:hidden;}
+    .progress {height:12px; background:#3b82f6; width:0%; transition:width 0.4s;}
+  </style>
+</head>
+<body>
+
+<div class="container" id="quizContainer">
+  <h1>Office Automation Tools – MCQ Practice</h1>
+  <div class="progress-bar"><div class="progress" id="progress"></div></div>
+  <div class="timer">Time left: <span id="time">60</span>s</div>
+  <div id="quiz"></div>
+  <button onclick="nextQuestion()">Next</button>
+  <div class="result" id="result"></div>
+</div>
+
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const quizData = [
+  {question:"Which of the following is an example of office automation software?",options:["Windows","MS Word","Linux","Android"],answer:1,quote:"Small steps every day lead to big achievements."},
+  {question:"Which office automation tool is mainly used for creating letters and documents?",options:["Spreadsheet","Presentation","Word Processor","Database"],answer:2,quote:"Focus on progress, not perfection."},
+  {question:"CBSE PYQ: Which feature is used to check spelling and grammar in a document?",options:["Thesaurus","Spell Check","Track Changes","Mail Merge"],answer:1,quote:"Mistakes are proof that you are trying."},
+  {question:"Which software is best suited for numerical calculations?",options:["MS Word","MS Excel","MS PowerPoint","MS Access"],answer:1,quote:"Discipline is the bridge between goals and accomplishment."},
+  {question:"What is the default file extension of MS Word?",options:[".xls",".pptx",".docx",".mdb"],answer:2,quote:"Stay positive, work hard, make it happen."},
+  {question:"Which function in spreadsheet is used to find total?",options:["AVERAGE","COUNT","SUM","MAX"],answer:2,quote:"Every expert was once a beginner."},
+  {question:"Which tool is used to create slideshows?",options:["MS Excel","MS Word","MS PowerPoint","MS Access"],answer:2,quote:"Believe you can and you're halfway there."},
+  {question:"CBSE PYQ: Which option is used to combine multiple documents into one?",options:["Mail Merge","Track Changes","Print Preview","Find & Replace"],answer:0,quote:"Success is the sum of small efforts repeated."}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timeLeft = 60;
+let timer;
+
+const progressBar = document.getElementById('progress');
+
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = 60;
+  document.getElementById("time").innerText = timeLeft;
+  timer = setInterval(() => {
+    timeLeft--;
+    document.getElementById("time").innerText = timeLeft;
+    if(timeLeft === 0){
+      clearInterval(timer);
+      nextQuestion();
+    }
+  },1000);
+}
+
+function loadQuestion(){
+  const quiz = document.getElementById("quiz");
+  const q = quizData[currentQuestion];
+  quiz.innerHTML = `<div class="question">${currentQuestion + 1}. ${q.question}</div>` +
+                   `<div class="quote">"${q.quote}"</div>` +
+                   `<div class="options">${q.options.map((opt,index)=>`<label onclick="selectOption(this,${index})"><input type='radio' name='option' value='${index}' /> ${opt}</label>`).join('')}</div>`;
+  progressBar.style.width = `${((currentQuestion)/quizData.length)*100}%`;
+  startTimer();
+}
+
+function selectOption(label,index){
+  clearInterval(timer);
+  const labels = document.querySelectorAll('.options label');
+  labels.forEach(l=>l.onclick=null);
+  if(index===quizData[currentQuestion].answer){
+    label.classList.add('correct');
+    document.getElementById('correctSound').play();
+    score++;
+  } else {
+    label.classList.add('wrong');
+    labels[quizData[currentQuestion].answer].classList.add('correct');
+    document.getElementById('wrongSound').play();
+  }
+}
+
+function nextQuestion(){
+  currentQuestion++;
+  if(currentQuestion<quizData.length){
+    loadQuestion();
+  } else {
+    progressBar.style.width = `100%`;
+    document.getElementById("quiz").innerHTML="Quiz Completed 🎉";
+    document.getElementById("result").innerText=`Your Score: ${score} / ${quizData.length}`;
+    clearInterval(timer);
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
